@@ -1,13 +1,1119 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pase de lista QR</title>
-<style>body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:16px;color:#17233b}.card{max-width:540px;margin:auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 28px #0002}h1{font-size:22px;color:#1f4e78;margin:0 0 5px}.sub{color:#667085;margin:0 0 14px}video{display:block;width:100%;min-height:260px;max-height:52vh;object-fit:cover;background:#111;border-radius:14px}.row{display:flex;gap:8px;margin-top:10px}.grow{flex:1}button,input{font-size:16px;border-radius:10px;padding:13px}button{border:0;background:#1f4e78;color:#fff;font-weight:700}.secondary{background:#667085}input{border:1px solid #cbd5e1;min-width:0}.msg{margin-top:12px;padding:13px;border-radius:10px;background:#eef3f8;white-space:pre-wrap}.ok{background:#dff3e4;color:#165b2f}.bad{background:#fde7e7;color:#8b1d1d}.tech{margin-top:8px;font-size:12px;color:#667085;word-break:break-word}</style></head>
-<body><div class="card"><h1>Pase de lista QR</h1><p class="sub">Escanee la credencial para registrar entrada o salida.</p><video id="video" playsinline muted></video><div class="row"><button id="cam" class="grow">Iniciar cámara</button><button id="stop" class="secondary">Detener</button></div><div class="row"><input id="manual" class="grow" placeholder="Dato QR o CLAVE"><button id="send">Registrar</button></div><div id="msg" class="msg">Configure primero la URL del servicio.</div><div id="tech" class="tech"></div></div>
+<!doctype html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+  name="viewport"
+  content="width=device-width,initial-scale=1,viewport-fit=cover"
+>
+
+<title>Pase de lista QR</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  margin: 0;
+  padding: 16px;
+  color: #17233b;
+}
+
+.card {
+  max-width: 540px;
+  margin: auto;
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 8px 28px #0002;
+}
+
+h1 {
+  font-size: 26px;
+  color: #1f4e78;
+  margin: 0 0 6px;
+}
+
+.sub {
+  color: #667085;
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+video {
+  display: block;
+  width: 100%;
+  min-height: 280px;
+  max-height: 55vh;
+  object-fit: cover;
+  background: #111111;
+  border-radius: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.grow {
+  flex: 1;
+}
+
+button,
+input {
+  font-size: 17px;
+  border-radius: 10px;
+  padding: 13px;
+}
+
+button {
+  border: 0;
+  background: #1f4e78;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.secondary {
+  background: #667085;
+}
+
+input {
+  border: 1px solid #cbd5e1;
+  min-width: 0;
+  background: #ffffff;
+  color: #17233b;
+}
+
+.msg {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #eef3f8;
+  white-space: pre-wrap;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.ok {
+  background: #dff3e4;
+  color: #165b2f;
+}
+
+.bad {
+  background: #fde7e7;
+  color: #8b1d1d;
+}
+
+.wait {
+  background: #fff3cd;
+  color: #7a5700;
+}
+
+.tech {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #667085;
+  word-break: break-word;
+}
+
+@media (max-width: 420px) {
+
+  body {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  button,
+  input {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="card">
+
+  <h1>
+    Pase de lista QR
+  </h1>
+
+  <p class="sub">
+    Escanee la credencial para registrar entrada o salida.
+  </p>
+
+
+  <video
+    id="video"
+    playsinline
+    muted
+  ></video>
+
+
+  <div class="row">
+
+    <button
+      id="cam"
+      class="grow"
+      type="button"
+    >
+      Iniciar cámara
+    </button>
+
+
+    <button
+      id="stop"
+      class="secondary"
+      type="button"
+    >
+      Detener
+    </button>
+
+  </div>
+
+
+  <div class="row">
+
+    <input
+      id="manual"
+      class="grow"
+      placeholder="Dato QR o CLAVE"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    >
+
+
+    <button
+      id="send"
+      type="button"
+    >
+      Registrar
+    </button>
+
+  </div>
+
+
+  <div
+    id="msg"
+    class="msg"
+  >
+    Pulse "Iniciar cámara".
+  </div>
+
+
+  <div
+    id="tech"
+    class="tech"
+  ></div>
+
+</div>
+
+
 <script>
-const URL_SERVICIO='https://script.google.com/macros/s/AKfycbxLR5gwElFvEzOLujYHmF5AWAF8wi4U7D4GCWOzn6yymIcFmw2YHVatS-Dr4_Lv44nK/exec';
-const v=document.getElementById('video'),msg=document.getElementById('msg'),tech=document.getElementById('tech'),manual=document.getElementById('manual');let stream=null,det=null,raf=0,busy=false,last='',lastAt=0;
-function show(t,s){msg.textContent=t;msg.className='msg '+(s===true?'ok':s===false?'bad':'')}
-function registrar(qr){qr=String(qr||'').trim();if(!qr||busy)return;if(URL_SERVICIO.startsWith('PEGUE_')){show('Falta pegar la URL de Apps Script dentro del archivo index_externo.html.',false);return}const now=Date.now();if(qr===last&&now-lastAt<2500)return;last=qr;lastAt=now;busy=true;show('Registrando...');const cb='respuestaQR_'+now;window[cb]=r=>{busy=false;document.getElementById('jsonp_'+now)?.remove();delete window[cb];if(r.ok)show(`${r.movimiento}: ${r.nombre} | ${r.grado}° ${r.grupo} | ${r.hora}`,true);else show(r.mensaje||'No se pudo registrar',false)};const s=document.createElement('script');s.id='jsonp_'+now;s.src=URL_SERVICIO+'?accion=registrar&qr='+encodeURIComponent(qr)+'&callback='+cb;s.onerror=()=>{busy=false;show('No se pudo conectar con Apps Script.',false)};document.body.appendChild(s)}
-async function start(){stop();tech.textContent='';try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;await v.play();if(!('BarcodeDetector'in window)){show('La cámara abrió, pero el navegador no incluye lector QR automático.',false);return}det=new BarcodeDetector({formats:['qr_code']});show('Cámara lista. Apunte al QR.',true);scan()}catch(e){show('No se pudo abrir la cámara.',false);tech.textContent=`${e.name}: ${e.message}`}}
-async function scan(){if(!stream||!det)return;try{const a=await det.detect(v);if(a.length)registrar(a[0].rawValue)}catch(e){}raf=requestAnimationFrame(scan)}
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0;det=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null}
-document.getElementById('cam').onclick=start;document.getElementById('stop').onclick=()=>{stop();show('Cámara detenida.')};document.getElementById('send').onclick=()=>{registrar(manual.value);manual.value=''};manual.onkeydown=e=>{if(e.key==='Enter'){registrar(manual.value);manual.value=''}};
-</script></body></html>
+
+/************************************************************
+ CONFIGURACIÓN
+************************************************************/
+
+const URL_SERVICIO =
+  'https://script.google.com/macros/s/' +
+  'AKfycbxLR5gwElFvEzOLujYHmF5AWAF8wi4U7D4GCWOzn6yymIcFmw2YHVatS-Dr4_Lv44nK' +
+  '/exec';
+
+
+/*
+ Antiduplicado del propio teléfono.
+
+ Apps Script tiene además su protección
+ independiente.
+*/
+
+const BLOQUEO_LOCAL_MS = 10000;
+
+
+/*
+ Tiempo máximo para considerar que Apps Script
+ no respondió.
+*/
+
+const TIMEOUT_SERVICIO_MS = 20000;
+
+
+/************************************************************
+ ELEMENTOS
+************************************************************/
+
+const video =
+  document.getElementById('video');
+
+const mensaje =
+  document.getElementById('msg');
+
+const tecnico =
+  document.getElementById('tech');
+
+const manual =
+  document.getElementById('manual');
+
+const botonCamara =
+  document.getElementById('cam');
+
+const botonDetener =
+  document.getElementById('stop');
+
+const botonRegistrar =
+  document.getElementById('send');
+
+
+/************************************************************
+ VARIABLES
+************************************************************/
+
+let stream = null;
+
+let detector = null;
+
+let raf = 0;
+
+let ocupado = false;
+
+let ultimoQR = '';
+
+let ultimoMomentoQR = 0;
+
+
+/************************************************************
+ MENSAJES
+************************************************************/
+
+function mostrar(texto, tipo) {
+
+  mensaje.textContent = texto;
+
+  mensaje.className = 'msg';
+
+
+  if (tipo === 'ok') {
+    mensaje.classList.add('ok');
+  }
+
+
+  if (tipo === 'bad') {
+    mensaje.classList.add('bad');
+  }
+
+
+  if (tipo === 'wait') {
+    mensaje.classList.add('wait');
+  }
+
+}
+
+
+/************************************************************
+ LIMPIAR SOLICITUD JSONP
+************************************************************/
+
+function limpiarJSONP(
+  script,
+  callback,
+  temporizador
+) {
+
+  if (temporizador) {
+    clearTimeout(temporizador);
+  }
+
+
+  if (
+    script &&
+    script.parentNode
+  ) {
+
+    script.parentNode
+      .removeChild(script);
+
+  }
+
+
+  try {
+
+    delete window[callback];
+
+  }
+  catch (error) {}
+
+}
+
+
+/************************************************************
+ REGISTRAR QR
+************************************************************/
+
+function registrar(qr) {
+
+  qr =
+    String(qr || '')
+      .trim();
+
+
+  /**********************************************************
+   VALIDACIÓN
+  **********************************************************/
+
+  if (!qr) {
+
+    mostrar(
+      'Introduzca una CLAVE o escanee un código QR.',
+      'bad'
+    );
+
+    return;
+
+  }
+
+
+  /*
+   Existe una solicitud en proceso.
+  */
+
+  if (ocupado) {
+    return;
+  }
+
+
+  const ahora =
+    Date.now();
+
+
+  /**********************************************************
+   ANTIDUPLICADO LOCAL
+  **********************************************************/
+
+  if (
+    qr === ultimoQR &&
+    ahora - ultimoMomentoQR <
+      BLOQUEO_LOCAL_MS
+  ) {
+
+    const restante =
+      Math.ceil(
+        (
+          BLOQUEO_LOCAL_MS -
+          (
+            ahora -
+            ultimoMomentoQR
+          )
+        ) / 1000
+      );
+
+
+    mostrar(
+      'QR repetido. Espere ' +
+      restante +
+      ' segundos.',
+      'wait'
+    );
+
+
+    return;
+
+  }
+
+
+  ultimoQR =
+    qr;
+
+
+  ultimoMomentoQR =
+    ahora;
+
+
+  ocupado =
+    true;
+
+
+  botonRegistrar.disabled =
+    true;
+
+
+  mostrar(
+    'Registrando...',
+    'wait'
+  );
+
+
+  tecnico.textContent =
+    '';
+
+
+  /**********************************************************
+   JSONP
+  **********************************************************/
+
+  const callback =
+    'respuestaQR_' +
+    ahora +
+    '_' +
+    Math.floor(
+      Math.random() * 100000
+    );
+
+
+  const script =
+    document.createElement(
+      'script'
+    );
+
+
+  script.id =
+    'jsonp_' +
+    ahora;
+
+
+  let temporizador =
+    null;
+
+
+  /**********************************************************
+   RESPUESTA DE APPS SCRIPT
+  **********************************************************/
+
+  window[callback] =
+    function(respuesta) {
+
+
+      limpiarJSONP(
+        script,
+        callback,
+        temporizador
+      );
+
+
+      ocupado =
+        false;
+
+
+      botonRegistrar.disabled =
+        false;
+
+
+      /*
+       No se recibió un objeto válido.
+      */
+
+      if (!respuesta) {
+
+        mostrar(
+          'Apps Script devolvió una respuesta vacía.',
+          'bad'
+        );
+
+        return;
+
+      }
+
+
+      /******************************************************
+       ENTRADA O SALIDA REGISTRADA
+      ******************************************************/
+
+      if (respuesta.ok) {
+
+
+        let texto =
+          respuesta.movimiento +
+          ': ' +
+          (
+            respuesta.nombre ||
+            ''
+          );
+
+
+        if (
+          respuesta.grado ||
+          respuesta.grupo
+        ) {
+
+          texto +=
+            ' | ' +
+            (
+              respuesta.grado ||
+              ''
+            ) +
+            '° ' +
+            (
+              respuesta.grupo ||
+              ''
+            );
+
+        }
+
+
+        if (respuesta.hora) {
+
+          texto +=
+            ' | ' +
+            respuesta.hora;
+
+        }
+
+
+        mostrar(
+          texto,
+          'ok'
+        );
+
+
+        /*
+         Dejamos limpio el campo manual
+         para el siguiente alumno.
+        */
+
+        manual.value =
+          '';
+
+
+        return;
+
+      }
+
+
+      /******************************************************
+       QR REPETIDO
+      ******************************************************/
+
+      if (
+        respuesta.movimiento ===
+        'DUPLICADO'
+      ) {
+
+        mostrar(
+          respuesta.mensaje ||
+          'QR repetido. Espere unos segundos.',
+          'wait'
+        );
+
+        return;
+
+      }
+
+
+      /******************************************************
+       SALIDA BLOQUEADA DURANTE 5 MINUTOS
+      ******************************************************/
+
+      if (
+        respuesta.movimiento ===
+        'SALIDA_BLOQUEADA'
+      ) {
+
+        mostrar(
+          respuesta.mensaje ||
+          'La salida todavía no está disponible.',
+          'wait'
+        );
+
+        return;
+
+      }
+
+
+      /******************************************************
+       ALUMNO COMPLETO
+      ******************************************************/
+
+      if (
+        respuesta.movimiento ===
+        'COMPLETO'
+      ) {
+
+        mostrar(
+          respuesta.mensaje ||
+          'El alumno ya tiene entrada y salida registradas.',
+          'wait'
+        );
+
+        return;
+
+      }
+
+
+      /******************************************************
+       CUALQUIER OTRO ERROR
+      ******************************************************/
+
+      mostrar(
+        respuesta.mensaje ||
+        'No se pudo completar el registro.',
+        'bad'
+      );
+
+    };
+
+
+  /**********************************************************
+   CREAR URL
+  **********************************************************/
+
+  const url =
+    URL_SERVICIO +
+    '?accion=registrar' +
+    '&qr=' +
+    encodeURIComponent(qr) +
+    '&callback=' +
+    encodeURIComponent(callback) +
+    '&t=' +
+    Date.now();
+
+
+  script.src =
+    url;
+
+
+  script.async =
+    true;
+
+
+  /**********************************************************
+   ERROR DE CONEXIÓN
+  **********************************************************/
+
+  script.onerror =
+    function() {
+
+
+      limpiarJSONP(
+        script,
+        callback,
+        temporizador
+      );
+
+
+      ocupado =
+        false;
+
+
+      botonRegistrar.disabled =
+        false;
+
+
+      /*
+       Permitimos volver a probar el mismo QR
+       después de un error real de red.
+      */
+
+      ultimoQR =
+        '';
+
+
+      ultimoMomentoQR =
+        0;
+
+
+      mostrar(
+        'No se pudo conectar con Apps Script.',
+        'bad'
+      );
+
+    };
+
+
+  /**********************************************************
+   TIMEOUT
+  **********************************************************/
+
+  temporizador =
+    setTimeout(
+
+      function() {
+
+
+        limpiarJSONP(
+          script,
+          callback,
+          temporizador
+        );
+
+
+        ocupado =
+          false;
+
+
+        botonRegistrar.disabled =
+          false;
+
+
+        ultimoQR =
+          '';
+
+
+        ultimoMomentoQR =
+          0;
+
+
+        mostrar(
+          'Apps Script tardó demasiado en responder. Intente nuevamente.',
+          'bad'
+        );
+
+
+      },
+
+      TIMEOUT_SERVICIO_MS
+
+    );
+
+
+  /**********************************************************
+   INICIAR PETICIÓN
+  **********************************************************/
+
+  document.body
+    .appendChild(script);
+
+}
+
+
+/************************************************************
+ INICIAR CÁMARA
+************************************************************/
+
+async function iniciarCamara() {
+
+  detenerCamara();
+
+
+  tecnico.textContent =
+    '';
+
+
+  mostrar(
+    'Solicitando acceso a la cámara...',
+    'wait'
+  );
+
+
+  try {
+
+
+    stream =
+      await navigator.mediaDevices
+        .getUserMedia({
+
+          video: {
+
+            facingMode: {
+              ideal: 'environment'
+            }
+
+          },
+
+          audio: false
+
+        });
+
+
+    video.srcObject =
+      stream;
+
+
+    await video.play();
+
+
+    /********************************************************
+     COMPROBAR BARCODE DETECTOR
+    ********************************************************/
+
+    if (
+      !(
+        'BarcodeDetector'
+        in window
+      )
+    ) {
+
+      mostrar(
+        'La cámara funciona, pero este navegador no incluye lectura QR automática. Puede escribir la CLAVE manualmente.',
+        'bad'
+      );
+
+
+      return;
+
+    }
+
+
+    detector =
+      new BarcodeDetector({
+
+        formats: [
+          'qr_code'
+        ]
+
+      });
+
+
+    mostrar(
+      'Cámara lista. Apunte al QR.',
+      'ok'
+    );
+
+
+    escanear();
+
+  }
+
+  catch (error) {
+
+
+    mostrar(
+      'No se pudo abrir la cámara.',
+      'bad'
+    );
+
+
+    tecnico.textContent =
+      error.name +
+      ': ' +
+      error.message;
+
+  }
+
+}
+
+
+/************************************************************
+ ESCANEO CONTINUO
+************************************************************/
+
+async function escanear() {
+
+  if (
+    !stream ||
+    !detector
+  ) {
+
+    return;
+
+  }
+
+
+  try {
+
+
+    const resultados =
+      await detector.detect(
+        video
+      );
+
+
+    if (
+      resultados &&
+      resultados.length > 0
+    ) {
+
+
+      const qr =
+        String(
+          resultados[0]
+            .rawValue ||
+          ''
+        ).trim();
+
+
+      if (qr) {
+
+        registrar(
+          qr
+        );
+
+      }
+
+    }
+
+  }
+
+  catch (error) {}
+
+
+  raf =
+    requestAnimationFrame(
+      escanear
+    );
+
+}
+
+
+/************************************************************
+ DETENER CÁMARA
+************************************************************/
+
+function detenerCamara() {
+
+  if (raf) {
+
+    cancelAnimationFrame(
+      raf
+    );
+
+  }
+
+
+  raf =
+    0;
+
+
+  detector =
+    null;
+
+
+  if (stream) {
+
+
+    stream
+      .getTracks()
+      .forEach(
+
+        function(track) {
+
+          track.stop();
+
+        }
+
+      );
+
+  }
+
+
+  stream =
+    null;
+
+
+  video.srcObject =
+    null;
+
+}
+
+
+/************************************************************
+ EVENTOS
+************************************************************/
+
+botonCamara
+  .addEventListener(
+
+    'click',
+
+    iniciarCamara
+
+  );
+
+
+botonDetener
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+
+      detenerCamara();
+
+
+      mostrar(
+        'Cámara detenida.',
+        null
+      );
+
+    }
+
+  );
+
+
+botonRegistrar
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+
+      registrar(
+        manual.value
+      );
+
+    }
+
+  );
+
+
+manual
+  .addEventListener(
+
+    'keydown',
+
+    function(evento) {
+
+
+      if (
+        evento.key ===
+        'Enter'
+      ) {
+
+
+        registrar(
+          manual.value
+        );
+
+      }
+
+    }
+
+  );
+
+
+/************************************************************
+ MENSAJE INICIAL
+************************************************************/
+
+mostrar(
+  'Pulse "Iniciar cámara".',
+  null
+);
+
+</script>
+
+</body>
+
+</html>
