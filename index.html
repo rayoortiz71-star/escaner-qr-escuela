@@ -10,12 +10,8 @@
   content="width=device-width,initial-scale=1,viewport-fit=cover"
 >
 
-<title>Pase de lista QR</title>
+<title>Sistema de asistencia QR</title>
 
-<!--
-  LECTOR QR
-  Biblioteca html5-qrcode.
--->
 <script
   src="https://unpkg.com/html5-qrcode"
   type="text/javascript"
@@ -36,7 +32,8 @@ body {
 }
 
 .card {
-  max-width: 540px;
+  width: 100%;
+  max-width: 620px;
   margin: auto;
   background: #ffffff;
   border-radius: 18px;
@@ -45,22 +42,41 @@ body {
 }
 
 h1 {
-  font-size: 26px;
+  font-size: 25px;
   color: #1f4e78;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 }
 
 .sub {
   color: #667085;
   margin: 0 0 14px;
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 16px;
 }
 
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
 
-/************************************************************
- LECTOR
-************************************************************/
+.tab {
+  background: #e8eef5;
+  color: #1f4e78;
+}
+
+.tab.active {
+  background: #1f4e78;
+  color: #ffffff;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+}
 
 #reader {
   width: 100%;
@@ -77,19 +93,16 @@ h1 {
   border-radius: 14px;
 }
 
-#reader canvas {
-  max-width: 100%;
-}
-
-
-/************************************************************
- CONTROLES
-************************************************************/
-
 .row {
   display: flex;
   gap: 8px;
   margin-top: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .grow {
@@ -97,8 +110,11 @@ h1 {
 }
 
 button,
-input {
-  font-size: 17px;
+input,
+select,
+textarea {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
   border-radius: 10px;
   padding: 13px;
 }
@@ -120,17 +136,32 @@ button:disabled {
   background: #667085;
 }
 
-input {
-  border: 1px solid #cbd5e1;
-  min-width: 0;
-  background: #ffffff;
-  color: #17233b;
+.full {
+  width: 100%;
+  margin-top: 14px;
 }
 
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #17233b;
+  margin-top: 6px;
+}
 
-/************************************************************
- MENSAJES
-************************************************************/
+label {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+textarea {
+  resize: vertical;
+}
 
 .msg {
   margin-top: 12px;
@@ -138,7 +169,7 @@ input {
   border-radius: 10px;
   background: #eef3f8;
   white-space: pre-wrap;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.35;
   font-weight: 600;
 }
@@ -158,32 +189,35 @@ input {
   color: #7a5700;
 }
 
+.info {
+  margin-top: 10px;
+  padding: 12px;
+  background: #eaf3fb;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.hidden {
+  display: none;
+}
+
+.help {
+  margin-top: 7px;
+  color: #667085;
+  font-size: 12px;
+}
+
 .tech {
   margin-top: 8px;
-  font-size: 12px;
   color: #667085;
+  font-size: 12px;
   word-break: break-word;
 }
 
-.info {
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  background: #eef3f8;
-  color: #475467;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-
-/************************************************************
- MÓVIL
-************************************************************/
-
-@media (max-width: 420px) {
+@media (max-width: 520px) {
 
   body {
-    padding: 10px;
+    padding: 8px;
   }
 
   .card {
@@ -191,13 +225,15 @@ input {
   }
 
   h1 {
-    font-size: 23px;
+    font-size: 22px;
   }
 
-  button,
-  input {
-    font-size: 16px;
-    padding: 12px;
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    flex-wrap: wrap;
   }
 
   #reader {
@@ -210,91 +246,266 @@ input {
 
 </head>
 
-
 <body>
 
 <div class="card">
 
   <h1>
-    Pase de lista QR
+    Sistema de asistencia QR
   </h1>
 
   <p class="sub">
-    Escanee la credencial para registrar entrada o salida.
+    Pase de lista y captura de permisos desde el móvil.
   </p>
 
-
-  <!--
-    Aquí html5-qrcode colocará automáticamente
-    la imagen de la cámara.
-  -->
-
-  <div id="reader"></div>
-
-
-  <div class="row">
+  <div class="tabs">
 
     <button
-      id="cam"
-      class="grow"
+      id="tabPase"
+      class="tab active"
       type="button"
     >
-      Iniciar cámara
+      Pase de lista
     </button>
 
-
     <button
-      id="stop"
-      class="secondary"
+      id="tabPermisos"
+      class="tab"
       type="button"
     >
-      Detener
+      Permisos
     </button>
 
   </div>
 
 
-  <div class="row">
+  <!-- =============================================
+       PASE DE LISTA
+       ============================================= -->
 
-    <input
-      id="manual"
-      class="grow"
-      placeholder="Dato QR o CLAVE"
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-    >
-
-
-    <button
-      id="send"
-      type="button"
-    >
-      Registrar
-    </button>
-
-  </div>
-
-
-  <div
-    id="msg"
-    class="msg"
+  <section
+    id="panelPase"
+    class="panel active"
   >
-    Pulse "Iniciar cámara".
-  </div>
+
+    <div id="reader"></div>
 
 
-  <div
-    id="tech"
-    class="tech"
-  ></div>
+    <div class="row">
+
+      <button
+        id="cam"
+        class="grow"
+        type="button"
+      >
+        Iniciar cámara
+      </button>
+
+      <button
+        id="stop"
+        class="secondary"
+        type="button"
+      >
+        Detener
+      </button>
+
+    </div>
 
 
-  <div class="info">
-    Si la cámara no puede abrirse, compruebe que el navegador
-    tenga permiso para utilizarla. También puede introducir
-    manualmente la CLAVE del alumno.
-  </div>
+    <div class="row">
+
+      <input
+        id="manual"
+        class="grow"
+        placeholder="QR o CLAVE del alumno"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+
+      <button
+        id="send"
+        type="button"
+      >
+        Registrar
+      </button>
+
+    </div>
+
+
+    <div
+      id="msg"
+      class="msg"
+    >
+      Pulse "Iniciar cámara".
+    </div>
+
+
+    <div
+      id="tech"
+      class="tech"
+    ></div>
+
+  </section>
+
+
+  <!-- =============================================
+       PERMISOS
+       ============================================= -->
+
+  <section
+    id="panelPermisos"
+    class="panel"
+  >
+
+    <div class="grid">
+
+      <label>
+        Clave docente
+
+        <input
+          id="claveDocente"
+          type="text"
+          placeholder="Ejemplo: DOC001"
+          autocomplete="username"
+        >
+      </label>
+
+
+      <label>
+        PIN
+
+        <input
+          id="pinDocente"
+          type="password"
+          inputmode="numeric"
+          placeholder="PIN"
+          autocomplete="current-password"
+        >
+      </label>
+
+    </div>
+
+
+    <button
+      id="cargarAlumnos"
+      class="full"
+      type="button"
+    >
+      Acceder y cargar alumnos
+    </button>
+
+
+    <div
+      id="datosDocente"
+      class="info hidden"
+    ></div>
+
+
+    <label>
+      Buscar alumno
+
+      <input
+        id="buscarAlumno"
+        type="text"
+        placeholder="Nombre, CLAVE, grado o grupo"
+        autocomplete="off"
+      >
+    </label>
+
+
+    <label>
+      Elegir alumno
+
+      <select
+        id="listaAlumnos"
+        disabled
+      >
+
+        <option value="">
+          Primero identifíquese como docente
+        </option>
+
+      </select>
+
+    </label>
+
+
+    <div
+      id="datosAlumno"
+      class="info hidden"
+    ></div>
+
+
+    <div class="grid">
+
+      <label>
+        Fecha inicial
+
+        <input
+          id="fechaInicio"
+          type="date"
+        >
+      </label>
+
+
+      <label>
+        Fecha final
+
+        <input
+          id="fechaFin"
+          type="date"
+        >
+      </label>
+
+    </div>
+
+
+    <label>
+      Motivo
+
+      <textarea
+        id="motivo"
+        rows="4"
+        maxlength="300"
+        placeholder="Escriba el motivo del permiso"
+      ></textarea>
+    </label>
+
+
+    <label>
+      Comprobante opcional
+
+      <input
+        id="comprobante"
+        type="file"
+        accept="application/pdf,image/jpeg,image/png"
+      >
+    </label>
+
+
+    <div class="help">
+      PDF, JPG o PNG. Tamaño máximo: 5 MB.
+    </div>
+
+
+    <button
+      id="guardarPermiso"
+      class="full"
+      type="button"
+    >
+      Registrar permiso
+    </button>
+
+
+    <div
+      id="mensajePermiso"
+      class="msg"
+    >
+      Identifíquese para cargar los alumnos.
+    </div>
+
+  </section>
 
 </div>
 
@@ -302,67 +513,22 @@ input {
 <script>
 
 /************************************************************
- CONFIGURACIÓN DEL SERVICIO DE APPS SCRIPT
+ URL DE APPS SCRIPT
 ************************************************************/
-
-/*
-  ESTA ES LA URL QUE YA TENÍA SU HTML DE GITHUB.
-
-  Si crea posteriormente una nueva implementación
-  de Apps Script, sustituya únicamente esta URL.
-*/
 
 const URL_SERVICIO =
   'https://script.google.com/macros/s/AKfycbyA_okeTC675ssDTEGdhSCMfCN7Gb4qAdeVw6s0tWbs4_DStr1ZUSBmWdswqnnwGxQQ/exec';
 
 
 /************************************************************
- CONFIGURACIÓN GENERAL
+ VARIABLES GENERALES
 ************************************************************/
-
-/*
-  Impide que el mismo QR sea enviado repetidamente
-  por el mismo teléfono durante 10 segundos.
-*/
 
 const BLOQUEO_LOCAL_MS =
   10000;
 
-
-/*
-  Tiempo máximo de espera de Apps Script.
-*/
-
 const TIMEOUT_SERVICIO_MS =
   20000;
-
-
-/************************************************************
- ELEMENTOS
-************************************************************/
-
-const mensaje =
-  document.getElementById('msg');
-
-const tecnico =
-  document.getElementById('tech');
-
-const manual =
-  document.getElementById('manual');
-
-const botonCamara =
-  document.getElementById('cam');
-
-const botonDetener =
-  document.getElementById('stop');
-
-const botonRegistrar =
-  document.getElementById('send');
-
-
-/************************************************************
- VARIABLES DEL LECTOR QR
-************************************************************/
 
 let lectorQR =
   null;
@@ -379,9 +545,157 @@ let ultimoQR =
 let ultimoMomentoQR =
   0;
 
+let alumnos =
+  [];
+
 
 /************************************************************
- MOSTRAR MENSAJES
+ ELEMENTOS
+************************************************************/
+
+const $ =
+  function(id) {
+
+    return document
+      .getElementById(id);
+
+  };
+
+
+const mensaje =
+  $('msg');
+
+const tecnico =
+  $('tech');
+
+const manual =
+  $('manual');
+
+const botonCamara =
+  $('cam');
+
+const botonDetener =
+  $('stop');
+
+const botonRegistrar =
+  $('send');
+
+const mensajePermiso =
+  $('mensajePermiso');
+
+const listaAlumnos =
+  $('listaAlumnos');
+
+
+/************************************************************
+ FECHA DE HOY
+************************************************************/
+
+const ahoraLocal =
+  new Date();
+
+const fechaHoy =
+  new Date(
+    ahoraLocal.getTime() -
+    ahoraLocal.getTimezoneOffset() *
+    60000
+  )
+  .toISOString()
+  .slice(
+    0,
+    10
+  );
+
+$('fechaInicio').value =
+  fechaHoy;
+
+$('fechaFin').value =
+  fechaHoy;
+
+
+/************************************************************
+ PESTAÑAS
+************************************************************/
+
+function cambiarPanel(
+  pase
+) {
+
+  $('tabPase')
+    .classList
+    .toggle(
+      'active',
+      pase
+    );
+
+
+  $('tabPermisos')
+    .classList
+    .toggle(
+      'active',
+      !pase
+    );
+
+
+  $('panelPase')
+    .classList
+    .toggle(
+      'active',
+      pase
+    );
+
+
+  $('panelPermisos')
+    .classList
+    .toggle(
+      'active',
+      !pase
+    );
+
+
+  if (!pase) {
+
+    detenerCamara();
+
+  }
+
+}
+
+
+$('tabPase')
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+      cambiarPanel(
+        true
+      );
+
+    }
+
+  );
+
+
+$('tabPermisos')
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+      cambiarPanel(
+        false
+      );
+
+    }
+
+  );
+
+
+/************************************************************
+ MENSAJES
 ************************************************************/
 
 function mostrar(
@@ -396,28 +710,10 @@ function mostrar(
     'msg';
 
 
-  if (tipo === 'ok') {
+  if (tipo) {
 
     mensaje.classList.add(
-      'ok'
-    );
-
-  }
-
-
-  if (tipo === 'bad') {
-
-    mensaje.classList.add(
-      'bad'
-    );
-
-  }
-
-
-  if (tipo === 'wait') {
-
-    mensaje.classList.add(
-      'wait'
+      tipo
     );
 
   }
@@ -425,66 +721,245 @@ function mostrar(
 }
 
 
-/************************************************************
- LIMPIAR JSONP
-************************************************************/
-
-function limpiarJSONP(
-  script,
-  callback,
-  temporizador
+function mostrarPermiso(
+  texto,
+  tipo
 ) {
 
-  if (temporizador) {
+  mensajePermiso.textContent =
+    texto;
+
+  mensajePermiso.className =
+    'msg';
+
+
+  if (tipo) {
+
+    mensajePermiso
+      .classList
+      .add(
+        tipo
+      );
+
+  }
+
+}
+
+
+/************************************************************
+ JSONP GENÉRICO
+************************************************************/
+
+function llamarServicio(
+  parametros,
+  alRecibir,
+  alFallar
+) {
+
+  const ahora =
+    Date.now();
+
+
+  const callback =
+    'respuestaQR_' +
+    ahora +
+    '_' +
+    Math.floor(
+      Math.random() *
+      100000
+    );
+
+
+  const script =
+    document
+      .createElement(
+        'script'
+      );
+
+
+  let terminado =
+    false;
+
+
+  const temporizador =
+    setTimeout(
+
+      function() {
+
+        if (terminado) {
+
+          return;
+
+        }
+
+
+        terminado =
+          true;
+
+
+        limpiar();
+
+
+        alFallar(
+          'Apps Script tardó demasiado en responder.'
+        );
+
+      },
+
+      TIMEOUT_SERVICIO_MS
+
+    );
+
+
+  function limpiar() {
 
     clearTimeout(
       temporizador
     );
 
+
+    if (
+      script &&
+      script.parentNode
+    ) {
+
+      script.parentNode
+        .removeChild(
+          script
+        );
+
+    }
+
+
+    try {
+
+      delete window[
+        callback
+      ];
+
+    }
+    catch (error) {}
+
   }
 
 
-  if (
-    script &&
-    script.parentNode
-  ) {
+  window[callback] =
+    function(respuesta) {
 
-    script.parentNode
-      .removeChild(
-        script
+      if (terminado) {
+
+        return;
+
+      }
+
+
+      terminado =
+        true;
+
+
+      limpiar();
+
+
+      alRecibir(
+        respuesta
       );
 
-  }
+    };
 
 
-  try {
+  parametros.callback =
+    callback;
 
-    delete window[
-      callback
-    ];
 
-  }
-  catch (error) {}
+  parametros.t =
+    Date.now();
+
+
+  const consulta =
+    Object.keys(
+      parametros
+    )
+    .map(
+
+      function(clave) {
+
+        return (
+          encodeURIComponent(
+            clave
+          ) +
+          '=' +
+          encodeURIComponent(
+            parametros[
+              clave
+            ]
+          )
+        );
+
+      }
+
+    )
+    .join(
+      '&'
+    );
+
+
+  script.src =
+    URL_SERVICIO +
+    '?' +
+    consulta;
+
+
+  script.async =
+    true;
+
+
+  script.onerror =
+    function() {
+
+      if (terminado) {
+
+        return;
+
+      }
+
+
+      terminado =
+        true;
+
+
+      limpiar();
+
+
+      alFallar(
+        'No se pudo conectar con Apps Script.'
+      );
+
+    };
+
+
+  document.body
+    .appendChild(
+      script
+    );
 
 }
 
 
 /************************************************************
- REGISTRAR QR O CLAVE
+ REGISTRAR ENTRADA / SALIDA
 ************************************************************/
 
-function registrar(qr) {
+function registrar(
+  qr
+) {
 
   qr =
     String(
-      qr || ''
+      qr ||
+      ''
     )
     .trim();
 
-
-  /**********************************************************
-   VALIDAR
-  **********************************************************/
 
   if (!qr) {
 
@@ -498,10 +973,6 @@ function registrar(qr) {
   }
 
 
-  /*
-    Ya hay un registro enviándose.
-  */
-
   if (ocupado) {
 
     return;
@@ -513,10 +984,6 @@ function registrar(qr) {
     Date.now();
 
 
-  /**********************************************************
-   ANTIDUPLICADO LOCAL
-  **********************************************************/
-
   if (
     qr === ultimoQR &&
     ahora -
@@ -524,25 +991,10 @@ function registrar(qr) {
     BLOQUEO_LOCAL_MS
   ) {
 
-    const restante =
-      Math.ceil(
-        (
-          BLOQUEO_LOCAL_MS -
-          (
-            ahora -
-            ultimoMomentoQR
-          )
-        ) / 1000
-      );
-
-
     mostrar(
-      'QR repetido. Espere ' +
-      restante +
-      ' segundos.',
+      'QR repetido. Espere unos segundos.',
       'wait'
     );
-
 
     return;
 
@@ -552,11 +1004,14 @@ function registrar(qr) {
   ultimoQR =
     qr;
 
+
   ultimoMomentoQR =
     ahora;
 
+
   ocupado =
     true;
+
 
   botonRegistrar.disabled =
     true;
@@ -568,53 +1023,20 @@ function registrar(qr) {
   );
 
 
-  tecnico.textContent =
-    '';
+  llamarServicio(
+
+    {
+      accion:
+        'registrar',
+
+      qr:
+        qr
+    },
 
 
-  /**********************************************************
-   CREAR CALLBACK JSONP
-  **********************************************************/
-
-  const callback =
-    'respuestaQR_' +
-    ahora +
-    '_' +
-    Math.floor(
-      Math.random() *
-      100000
-    );
-
-
-  const script =
-    document.createElement(
-      'script'
-    );
-
-
-  script.id =
-    'jsonp_' +
-    ahora;
-
-
-  let temporizador =
-    null;
-
-
-  /**********************************************************
-   RESPUESTA DE APPS SCRIPT
-  **********************************************************/
-
-  window[callback] =
-    function(respuesta) {
-
-
-      limpiarJSONP(
-        script,
-        callback,
-        temporizador
-      );
-
+    function(
+      respuesta
+    ) {
 
       ocupado =
         false;
@@ -624,33 +1046,15 @@ function registrar(qr) {
         false;
 
 
-      if (!respuesta) {
-
-        mostrar(
-          'Apps Script devolvió una respuesta vacía.',
-          'bad'
-        );
-
-        return;
-
-      }
-
-
-      /******************************************************
-       REGISTRO CORRECTO
-      ******************************************************/
-
       if (
+        respuesta &&
         respuesta.ok
       ) {
 
         let texto =
           respuesta.movimiento +
           ': ' +
-          (
-            respuesta.nombre ||
-            ''
-          );
+          respuesta.nombre;
 
 
         if (
@@ -699,120 +1103,36 @@ function registrar(qr) {
       }
 
 
-      /******************************************************
-       DUPLICADO
-      ******************************************************/
+      const espera =
+        respuesta &&
+        (
+          respuesta.movimiento ===
+            'DUPLICADO' ||
 
-      if (
-        respuesta.movimiento ===
-        'DUPLICADO'
-      ) {
+          respuesta.movimiento ===
+            'SALIDA_BLOQUEADA' ||
 
-        mostrar(
-          respuesta.mensaje ||
-          'QR repetido. Espere unos segundos.',
-          'wait'
+          respuesta.movimiento ===
+            'COMPLETO'
         );
 
-        return;
-
-      }
-
-
-      /******************************************************
-       SALIDA BLOQUEADA
-      ******************************************************/
-
-      if (
-        respuesta.movimiento ===
-        'SALIDA_BLOQUEADA'
-      ) {
-
-        mostrar(
-          respuesta.mensaje ||
-          'La salida todavía no está disponible.',
-          'wait'
-        );
-
-        return;
-
-      }
-
-
-      /******************************************************
-       ENTRADA Y SALIDA COMPLETADAS
-      ******************************************************/
-
-      if (
-        respuesta.movimiento ===
-        'COMPLETO'
-      ) {
-
-        mostrar(
-          respuesta.mensaje ||
-          'El alumno ya tiene entrada y salida.',
-          'wait'
-        );
-
-        return;
-
-      }
-
-
-      /******************************************************
-       OTRO ERROR
-      ******************************************************/
 
       mostrar(
-        respuesta.mensaje ||
-        'No se pudo completar el registro.',
-        'bad'
+        respuesta &&
+        respuesta.mensaje
+          ? respuesta.mensaje
+          : 'No se pudo registrar.',
+        espera
+          ? 'wait'
+          : 'bad'
       );
 
-    };
+    },
 
 
-  /**********************************************************
-   URL JSONP
-  **********************************************************/
-
-  const url =
-    URL_SERVICIO +
-    '?accion=registrar' +
-    '&qr=' +
-    encodeURIComponent(
-      qr
-    ) +
-    '&callback=' +
-    encodeURIComponent(
-      callback
-    ) +
-    '&t=' +
-    Date.now();
-
-
-  script.src =
-    url;
-
-
-  script.async =
-    true;
-
-
-  /**********************************************************
-   ERROR DE RED
-  **********************************************************/
-
-  script.onerror =
-    function() {
-
-
-      limpiarJSONP(
-        script,
-        callback,
-        temporizador
-      );
-
+    function(
+      error
+    ) {
 
       ocupado =
         false;
@@ -822,87 +1142,31 @@ function registrar(qr) {
         false;
 
 
-      /*
-        Permitimos repetir el mismo QR
-        si hubo realmente un fallo de red.
-      */
-
       ultimoQR =
         '';
+
 
       ultimoMomentoQR =
         0;
 
 
       mostrar(
-        'No se pudo conectar con Apps Script.',
+        error,
         'bad'
       );
 
-    };
+    }
 
-
-  /**********************************************************
-   TIMEOUT
-  **********************************************************/
-
-  temporizador =
-    setTimeout(
-
-      function() {
-
-
-        limpiarJSONP(
-          script,
-          callback,
-          temporizador
-        );
-
-
-        ocupado =
-          false;
-
-
-        botonRegistrar.disabled =
-          false;
-
-
-        ultimoQR =
-          '';
-
-        ultimoMomentoQR =
-          0;
-
-
-        mostrar(
-          'Apps Script tardó demasiado en responder. Intente nuevamente.',
-          'bad'
-        );
-
-      },
-
-      TIMEOUT_SERVICIO_MS
-
-    );
-
-
-  /**********************************************************
-   ENVIAR
-  **********************************************************/
-
-  document.body
-    .appendChild(
-      script
-    );
+  );
 
 }
 
 
 /************************************************************
- ELEGIR CÁMARA
+ SELECCIONAR CÁMARA TRASERA
 ************************************************************/
 
-function buscarCamaraTrasera(
+function seleccionarCamara(
   camaras
 ) {
 
@@ -916,15 +1180,12 @@ function buscarCamaraTrasera(
   }
 
 
-  /*
-    Intentamos localizar una cámara
-    identificada por el navegador como
-    trasera.
-  */
-
   const trasera =
     camaras.find(
-      function(camara) {
+
+      function(
+        camara
+      ) {
 
         const nombre =
           String(
@@ -938,25 +1199,24 @@ function buscarCamaraTrasera(
           nombre.includes(
             'back'
           ) ||
+
           nombre.includes(
             'rear'
           ) ||
+
           nombre.includes(
             'environment'
           ) ||
+
           nombre.includes(
             'trasera'
           )
         );
 
       }
+
     );
 
-
-  /*
-    Si no encontramos una trasera por nombre,
-    utilizamos la última cámara disponible.
-  */
 
   return trasera
     ? trasera.id
@@ -969,7 +1229,7 @@ function buscarCamaraTrasera(
 
 
 /************************************************************
- INICIAR CÁMARA
+ CÁMARA
 ************************************************************/
 
 async function iniciarCamara() {
@@ -977,26 +1237,6 @@ async function iniciarCamara() {
   tecnico.textContent =
     '';
 
-
-  /**********************************************************
-   EVITAR DOS CÁMARAS A LA VEZ
-  **********************************************************/
-
-  if (camaraActiva) {
-
-    mostrar(
-      'La cámara ya está activa.',
-      'wait'
-    );
-
-    return;
-
-  }
-
-
-  /**********************************************************
-   COMPROBAR BIBLIOTECA
-  **********************************************************/
 
   if (
     typeof Html5Qrcode ===
@@ -1008,10 +1248,19 @@ async function iniciarCamara() {
       'bad'
     );
 
+    return;
 
-    tecnico.textContent =
-      'Compruebe la conexión a Internet y vuelva a cargar la página.';
+  }
 
+
+  if (
+    camaraActiva
+  ) {
+
+    mostrar(
+      'La cámara ya está activa.',
+      'wait'
+    );
 
     return;
 
@@ -1023,7 +1272,7 @@ async function iniciarCamara() {
 
 
   mostrar(
-    'Solicitando permiso para usar la cámara...',
+    'Solicitando acceso a la cámara...',
     'wait'
   );
 
@@ -1031,19 +1280,11 @@ async function iniciarCamara() {
   try {
 
 
-    /********************************************************
-     CREAR LECTOR
-    ********************************************************/
-
     lectorQR =
       new Html5Qrcode(
         'reader'
       );
 
-
-    /********************************************************
-     OBTENER CÁMARAS
-    ********************************************************/
 
     const camaras =
       await Html5Qrcode
@@ -1052,63 +1293,29 @@ async function iniciarCamara() {
 
     if (
       !camaras ||
-      camaras.length === 0
+      !camaras.length
     ) {
 
-      lectorQR =
-        null;
-
-
-      mostrar(
-        'No se encontraron cámaras disponibles.',
-        'bad'
+      throw new Error(
+        'No se encontraron cámaras.'
       );
-
-
-      return;
 
     }
 
 
     const idCamara =
-      buscarCamaraTrasera(
+      seleccionarCamara(
         camaras
       );
 
-
-    if (!idCamara) {
-
-      mostrar(
-        'No fue posible seleccionar una cámara.',
-        'bad'
-      );
-
-      return;
-
-    }
-
-
-    /********************************************************
-     INICIAR LECTOR
-    ********************************************************/
 
     await lectorQR.start(
 
       idCamara,
 
       {
-
-        /*
-          Número de análisis por segundo.
-        */
-
-        fps: 10,
-
-
-        /*
-          El cuadro se adapta al tamaño
-          de la pantalla.
-        */
+        fps:
+          10,
 
         qrbox:
           function(
@@ -1122,7 +1329,7 @@ async function iniciarCamara() {
                   ancho,
                   alto
                 ) *
-                0.70
+                0.7
               );
 
 
@@ -1135,21 +1342,16 @@ async function iniciarCamara() {
             };
 
           }
-
       },
 
 
-      /********************************************************
-       QR DETECTADO
-      ********************************************************/
-
       function(
-        textoDecodificado
+        texto
       ) {
 
         const qr =
           String(
-            textoDecodificado ||
+            texto ||
             ''
           )
           .trim();
@@ -1166,18 +1368,11 @@ async function iniciarCamara() {
       },
 
 
-      /********************************************************
-       ERROR TEMPORAL DE LECTURA
-      ********************************************************/
-
       function() {
 
         /*
-          Es normal que el lector no encuentre
-          QR en cada fotograma.
-
-          Por eso este error no se muestra
-          al usuario.
+          Se ignoran los fallos
+          mientras busca el QR.
         */
 
       }
@@ -1195,15 +1390,17 @@ async function iniciarCamara() {
     );
 
   }
-  catch (error) {
-
-
-    camaraActiva =
-      false;
+  catch (
+    error
+  ) {
 
 
     lectorQR =
       null;
+
+
+    camaraActiva =
+      false;
 
 
     mostrar(
@@ -1213,21 +1410,12 @@ async function iniciarCamara() {
 
 
     tecnico.textContent =
-      (
-        error &&
-        error.name
-          ? error.name +
-            ': '
-          : ''
-      ) +
-      (
-        error &&
-        error.message
-          ? error.message
-          : String(
-              error
-            )
-      );
+      error &&
+      error.message
+        ? error.message
+        : String(
+            error
+          );
 
   }
   finally {
@@ -1240,10 +1428,6 @@ async function iniciarCamara() {
 
 }
 
-
-/************************************************************
- DETENER CÁMARA
-************************************************************/
 
 async function detenerCamara() {
 
@@ -1259,7 +1443,6 @@ async function detenerCamara() {
 
   try {
 
-
     if (
       camaraActiva
     ) {
@@ -1272,7 +1455,9 @@ async function detenerCamara() {
     lectorQR.clear();
 
   }
-  catch (error) {
+  catch (
+    error
+  ) {
 
     console.log(
       error
@@ -1292,7 +1477,7 @@ async function detenerCamara() {
 
 
 /************************************************************
- BOTONES
+ BOTONES DEL ESCÁNER
 ************************************************************/
 
 botonCamara
@@ -1308,7 +1493,6 @@ botonDetener
     'click',
 
     async function() {
-
 
       await detenerCamara();
 
@@ -1344,8 +1528,9 @@ manual
 
     'keydown',
 
-    function(evento) {
-
+    function(
+      evento
+    ) {
 
       if (
         evento.key ===
@@ -1364,7 +1549,87 @@ manual
 
 
 /************************************************************
- CERRAR CÁMARA AL ABANDONAR PÁGINA
+ CREDENCIALES DOCENTE
+************************************************************/
+
+function credenciales() {
+
+  return {
+
+    clave:
+      $('claveDocente')
+        .value
+        .trim(),
+
+    pin:
+      $('pinDocente')
+        .value
+        .trim()
+
+  };
+
+}
+
+
+/************************************************************
+ IMPORTANTE SOBRE PERMISOS
+************************************************************/
+
+/*
+  La interfaz de permisos ya está incluida.
+
+  Para cargar alumnos y registrar permisos desde GitHub,
+  Código.gs debe disponer de acciones web que devuelvan
+  JSONP para:
+
+  - listar alumnos
+  - registrar permisos
+
+  La versión actual de Código.gs que usa
+  google.script.run desde Apps Script no puede ser llamada
+  directamente desde GitHub mediante google.script.run.
+
+  Por eso la sección de permisos se dejará preparada,
+  pero no se debe simular el registro.
+*/
+
+
+$('cargarAlumnos')
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+      mostrarPermiso(
+        'La interfaz está preparada. Falta habilitar en Código.gs el servicio web JSONP para docentes y permisos.',
+        'wait'
+      );
+
+    }
+
+  );
+
+
+$('guardarPermiso')
+  .addEventListener(
+
+    'click',
+
+    function() {
+
+      mostrarPermiso(
+        'La interfaz está preparada. Primero debe habilitarse el registro web de permisos en Código.gs.',
+        'wait'
+      );
+
+    }
+
+  );
+
+
+/************************************************************
+ CERRAR CÁMARA
 ************************************************************/
 
 window.addEventListener(
@@ -1377,16 +1642,6 @@ window.addEventListener(
 
   }
 
-);
-
-
-/************************************************************
- MENSAJE INICIAL
-************************************************************/
-
-mostrar(
-  'Pulse "Iniciar cámara".',
-  null
 );
 
 </script>
