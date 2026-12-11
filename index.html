@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="es">
 
 <head>
@@ -12,6 +11,15 @@
 >
 
 <title>Pase de lista QR</title>
+
+<!--
+  LECTOR QR
+  Biblioteca html5-qrcode.
+-->
+<script
+  src="https://unpkg.com/html5-qrcode"
+  type="text/javascript"
+></script>
 
 <style>
 
@@ -49,15 +57,34 @@ h1 {
   line-height: 1.4;
 }
 
-video {
-  display: block;
+
+/************************************************************
+ LECTOR
+************************************************************/
+
+#reader {
   width: 100%;
   min-height: 280px;
-  max-height: 55vh;
-  object-fit: cover;
   background: #111111;
   border-radius: 14px;
+  overflow: hidden;
 }
+
+#reader video {
+  width: 100% !important;
+  max-height: 55vh;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+#reader canvas {
+  max-width: 100%;
+}
+
+
+/************************************************************
+ CONTROLES
+************************************************************/
 
 .row {
   display: flex;
@@ -100,6 +127,11 @@ input {
   color: #17233b;
 }
 
+
+/************************************************************
+ MENSAJES
+************************************************************/
+
 .msg {
   margin-top: 12px;
   padding: 14px;
@@ -133,6 +165,21 @@ input {
   word-break: break-word;
 }
 
+.info {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #eef3f8;
+  color: #475467;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+
+/************************************************************
+ MÓVIL
+************************************************************/
+
 @media (max-width: 420px) {
 
   body {
@@ -151,6 +198,10 @@ input {
   input {
     font-size: 16px;
     padding: 12px;
+  }
+
+  #reader {
+    min-height: 250px;
   }
 
 }
@@ -173,11 +224,12 @@ input {
   </p>
 
 
-  <video
-    id="video"
-    playsinline
-    muted
-  ></video>
+  <!--
+    Aquí html5-qrcode colocará automáticamente
+    la imagen de la cámara.
+  -->
+
+  <div id="reader"></div>
 
 
   <div class="row">
@@ -237,14 +289,28 @@ input {
     class="tech"
   ></div>
 
+
+  <div class="info">
+    Si la cámara no puede abrirse, compruebe que el navegador
+    tenga permiso para utilizarla. También puede introducir
+    manualmente la CLAVE del alumno.
+  </div>
+
 </div>
 
 
 <script>
 
 /************************************************************
- CONFIGURACIÓN
+ CONFIGURACIÓN DEL SERVICIO DE APPS SCRIPT
 ************************************************************/
+
+/*
+  ESTA ES LA URL QUE YA TENÍA SU HTML DE GITHUB.
+
+  Si crea posteriormente una nueva implementación
+  de Apps Script, sustituya únicamente esta URL.
+*/
 
 const URL_SERVICIO =
   'https://script.google.com/macros/s/' +
@@ -252,30 +318,30 @@ const URL_SERVICIO =
   '/exec';
 
 
-/*
- Antiduplicado del propio teléfono.
-
- Apps Script tiene además su protección
- independiente.
-*/
-
-const BLOQUEO_LOCAL_MS = 10000;
-
+/************************************************************
+ CONFIGURACIÓN GENERAL
+************************************************************/
 
 /*
- Tiempo máximo para considerar que Apps Script
- no respondió.
+  Impide que el mismo QR sea enviado repetidamente
+  por el mismo teléfono durante 10 segundos.
 */
 
-const TIMEOUT_SERVICIO_MS = 20000;
+const BLOQUEO_LOCAL_MS =
+  10000;
+
+
+/*
+  Tiempo máximo de espera de Apps Script.
+*/
+
+const TIMEOUT_SERVICIO_MS =
+  20000;
 
 
 /************************************************************
  ELEMENTOS
 ************************************************************/
-
-const video =
-  document.getElementById('video');
 
 const mensaje =
   document.getElementById('msg');
@@ -297,52 +363,72 @@ const botonRegistrar =
 
 
 /************************************************************
- VARIABLES
+ VARIABLES DEL LECTOR QR
 ************************************************************/
 
-let stream = null;
+let lectorQR =
+  null;
 
-let detector = null;
+let camaraActiva =
+  false;
 
-let raf = 0;
+let ocupado =
+  false;
 
-let ocupado = false;
+let ultimoQR =
+  '';
 
-let ultimoQR = '';
-
-let ultimoMomentoQR = 0;
+let ultimoMomentoQR =
+  0;
 
 
 /************************************************************
- MENSAJES
+ MOSTRAR MENSAJES
 ************************************************************/
 
-function mostrar(texto, tipo) {
+function mostrar(
+  texto,
+  tipo
+) {
 
-  mensaje.textContent = texto;
+  mensaje.textContent =
+    texto;
 
-  mensaje.className = 'msg';
+  mensaje.className =
+    'msg';
 
 
   if (tipo === 'ok') {
-    mensaje.classList.add('ok');
+
+    mensaje.classList.add(
+      'ok'
+    );
+
   }
 
 
   if (tipo === 'bad') {
-    mensaje.classList.add('bad');
+
+    mensaje.classList.add(
+      'bad'
+    );
+
   }
 
 
   if (tipo === 'wait') {
-    mensaje.classList.add('wait');
+
+    mensaje.classList.add(
+      'wait'
+    );
+
   }
 
 }
 
 
 /************************************************************
- LIMPIAR SOLICITUD JSONP
+ LIMPIAR JSONP
 ************************************************************/
 
 function limpiarJSONP(
@@ -352,7 +438,11 @@ function limpiarJSONP(
 ) {
 
   if (temporizador) {
-    clearTimeout(temporizador);
+
+    clearTimeout(
+      temporizador
+    );
+
   }
 
 
@@ -362,14 +452,18 @@ function limpiarJSONP(
   ) {
 
     script.parentNode
-      .removeChild(script);
+      .removeChild(
+        script
+      );
 
   }
 
 
   try {
 
-    delete window[callback];
+    delete window[
+      callback
+    ];
 
   }
   catch (error) {}
@@ -378,18 +472,20 @@ function limpiarJSONP(
 
 
 /************************************************************
- REGISTRAR QR
+ REGISTRAR QR O CLAVE
 ************************************************************/
 
 function registrar(qr) {
 
   qr =
-    String(qr || '')
-      .trim();
+    String(
+      qr || ''
+    )
+    .trim();
 
 
   /**********************************************************
-   VALIDACIÓN
+   VALIDAR
   **********************************************************/
 
   if (!qr) {
@@ -405,11 +501,13 @@ function registrar(qr) {
 
 
   /*
-   Existe una solicitud en proceso.
+    Ya hay un registro enviándose.
   */
 
   if (ocupado) {
+
     return;
+
   }
 
 
@@ -423,8 +521,9 @@ function registrar(qr) {
 
   if (
     qr === ultimoQR &&
-    ahora - ultimoMomentoQR <
-      BLOQUEO_LOCAL_MS
+    ahora -
+    ultimoMomentoQR <
+    BLOQUEO_LOCAL_MS
   ) {
 
     const restante =
@@ -455,14 +554,11 @@ function registrar(qr) {
   ultimoQR =
     qr;
 
-
   ultimoMomentoQR =
     ahora;
 
-
   ocupado =
     true;
-
 
   botonRegistrar.disabled =
     true;
@@ -479,7 +575,7 @@ function registrar(qr) {
 
 
   /**********************************************************
-   JSONP
+   CREAR CALLBACK JSONP
   **********************************************************/
 
   const callback =
@@ -487,7 +583,8 @@ function registrar(qr) {
     ahora +
     '_' +
     Math.floor(
-      Math.random() * 100000
+      Math.random() *
+      100000
     );
 
 
@@ -529,10 +626,6 @@ function registrar(qr) {
         false;
 
 
-      /*
-       No se recibió un objeto válido.
-      */
-
       if (!respuesta) {
 
         mostrar(
@@ -546,11 +639,12 @@ function registrar(qr) {
 
 
       /******************************************************
-       ENTRADA O SALIDA REGISTRADA
+       REGISTRO CORRECTO
       ******************************************************/
 
-      if (respuesta.ok) {
-
+      if (
+        respuesta.ok
+      ) {
 
         let texto =
           respuesta.movimiento +
@@ -581,7 +675,9 @@ function registrar(qr) {
         }
 
 
-        if (respuesta.hora) {
+        if (
+          respuesta.hora
+        ) {
 
           texto +=
             ' | ' +
@@ -596,11 +692,6 @@ function registrar(qr) {
         );
 
 
-        /*
-         Dejamos limpio el campo manual
-         para el siguiente alumno.
-        */
-
         manual.value =
           '';
 
@@ -611,7 +702,7 @@ function registrar(qr) {
 
 
       /******************************************************
-       QR REPETIDO
+       DUPLICADO
       ******************************************************/
 
       if (
@@ -631,7 +722,7 @@ function registrar(qr) {
 
 
       /******************************************************
-       SALIDA BLOQUEADA DURANTE 5 MINUTOS
+       SALIDA BLOQUEADA
       ******************************************************/
 
       if (
@@ -651,7 +742,7 @@ function registrar(qr) {
 
 
       /******************************************************
-       ALUMNO COMPLETO
+       ENTRADA Y SALIDA COMPLETADAS
       ******************************************************/
 
       if (
@@ -661,7 +752,7 @@ function registrar(qr) {
 
         mostrar(
           respuesta.mensaje ||
-          'El alumno ya tiene entrada y salida registradas.',
+          'El alumno ya tiene entrada y salida.',
           'wait'
         );
 
@@ -671,7 +762,7 @@ function registrar(qr) {
 
 
       /******************************************************
-       CUALQUIER OTRO ERROR
+       OTRO ERROR
       ******************************************************/
 
       mostrar(
@@ -684,16 +775,20 @@ function registrar(qr) {
 
 
   /**********************************************************
-   CREAR URL
+   URL JSONP
   **********************************************************/
 
   const url =
     URL_SERVICIO +
     '?accion=registrar' +
     '&qr=' +
-    encodeURIComponent(qr) +
+    encodeURIComponent(
+      qr
+    ) +
     '&callback=' +
-    encodeURIComponent(callback) +
+    encodeURIComponent(
+      callback
+    ) +
     '&t=' +
     Date.now();
 
@@ -707,7 +802,7 @@ function registrar(qr) {
 
 
   /**********************************************************
-   ERROR DE CONEXIÓN
+   ERROR DE RED
   **********************************************************/
 
   script.onerror =
@@ -730,13 +825,12 @@ function registrar(qr) {
 
 
       /*
-       Permitimos volver a probar el mismo QR
-       después de un error real de red.
+        Permitimos repetir el mismo QR
+        si hubo realmente un fallo de red.
       */
 
       ultimoQR =
         '';
-
 
       ultimoMomentoQR =
         0;
@@ -778,7 +872,6 @@ function registrar(qr) {
         ultimoQR =
           '';
 
-
         ultimoMomentoQR =
           0;
 
@@ -788,7 +881,6 @@ function registrar(qr) {
           'bad'
         );
 
-
       },
 
       TIMEOUT_SERVICIO_MS
@@ -797,11 +889,83 @@ function registrar(qr) {
 
 
   /**********************************************************
-   INICIAR PETICIÓN
+   ENVIAR
   **********************************************************/
 
   document.body
-    .appendChild(script);
+    .appendChild(
+      script
+    );
+
+}
+
+
+/************************************************************
+ ELEGIR CÁMARA
+************************************************************/
+
+function buscarCamaraTrasera(
+  camaras
+) {
+
+  if (
+    !camaras ||
+    !camaras.length
+  ) {
+
+    return null;
+
+  }
+
+
+  /*
+    Intentamos localizar una cámara
+    identificada por el navegador como
+    trasera.
+  */
+
+  const trasera =
+    camaras.find(
+      function(camara) {
+
+        const nombre =
+          String(
+            camara.label ||
+            ''
+          )
+          .toLowerCase();
+
+
+        return (
+          nombre.includes(
+            'back'
+          ) ||
+          nombre.includes(
+            'rear'
+          ) ||
+          nombre.includes(
+            'environment'
+          ) ||
+          nombre.includes(
+            'trasera'
+          )
+        );
+
+      }
+    );
+
+
+  /*
+    Si no encontramos una trasera por nombre,
+    utilizamos la última cámara disponible.
+  */
+
+  return trasera
+    ? trasera.id
+    : camaras[
+        camaras.length -
+        1
+      ].id;
 
 }
 
@@ -812,15 +976,56 @@ function registrar(qr) {
 
 async function iniciarCamara() {
 
-  detenerCamara();
-
-
   tecnico.textContent =
     '';
 
 
+  /**********************************************************
+   EVITAR DOS CÁMARAS A LA VEZ
+  **********************************************************/
+
+  if (camaraActiva) {
+
+    mostrar(
+      'La cámara ya está activa.',
+      'wait'
+    );
+
+    return;
+
+  }
+
+
+  /**********************************************************
+   COMPROBAR BIBLIOTECA
+  **********************************************************/
+
+  if (
+    typeof Html5Qrcode ===
+    'undefined'
+  ) {
+
+    mostrar(
+      'No se pudo cargar el lector QR.',
+      'bad'
+    );
+
+
+    tecnico.textContent =
+      'Compruebe la conexión a Internet y vuelva a cargar la página.';
+
+
+    return;
+
+  }
+
+
+  botonCamara.disabled =
+    true;
+
+
   mostrar(
-    'Solicitando acceso a la cámara...',
+    'Solicitando permiso para usar la cámara...',
     'wait'
   );
 
@@ -828,43 +1033,36 @@ async function iniciarCamara() {
   try {
 
 
-    stream =
-      await navigator.mediaDevices
-        .getUserMedia({
+    /********************************************************
+     CREAR LECTOR
+    ********************************************************/
 
-          video: {
-
-            facingMode: {
-              ideal: 'environment'
-            }
-
-          },
-
-          audio: false
-
-        });
-
-
-    video.srcObject =
-      stream;
-
-
-    await video.play();
+    lectorQR =
+      new Html5Qrcode(
+        'reader'
+      );
 
 
     /********************************************************
-     COMPROBAR BARCODE DETECTOR
+     OBTENER CÁMARAS
     ********************************************************/
 
+    const camaras =
+      await Html5Qrcode
+        .getCameras();
+
+
     if (
-      !(
-        'BarcodeDetector'
-        in window
-      )
+      !camaras ||
+      camaras.length === 0
     ) {
 
+      lectorQR =
+        null;
+
+
       mostrar(
-        'La cámara funciona, pero este navegador no incluye lectura QR automática. Puede escribir la CLAVE manualmente.',
+        'No se encontraron cámaras disponibles.',
         'bad'
       );
 
@@ -874,14 +1072,123 @@ async function iniciarCamara() {
     }
 
 
-    detector =
-      new BarcodeDetector({
+    const idCamara =
+      buscarCamaraTrasera(
+        camaras
+      );
 
-        formats: [
-          'qr_code'
-        ]
 
-      });
+    if (!idCamara) {
+
+      mostrar(
+        'No fue posible seleccionar una cámara.',
+        'bad'
+      );
+
+      return;
+
+    }
+
+
+    /********************************************************
+     INICIAR LECTOR
+    ********************************************************/
+
+    await lectorQR.start(
+
+      idCamara,
+
+      {
+
+        /*
+          Número de análisis por segundo.
+        */
+
+        fps: 10,
+
+
+        /*
+          El cuadro se adapta al tamaño
+          de la pantalla.
+        */
+
+        qrbox:
+          function(
+            ancho,
+            alto
+          ) {
+
+            const lado =
+              Math.floor(
+                Math.min(
+                  ancho,
+                  alto
+                ) *
+                0.70
+              );
+
+
+            return {
+              width:
+                lado,
+
+              height:
+                lado
+            };
+
+          }
+
+      },
+
+
+      /********************************************************
+       QR DETECTADO
+      ********************************************************/
+
+      function(
+        textoDecodificado
+      ) {
+
+        const qr =
+          String(
+            textoDecodificado ||
+            ''
+          )
+          .trim();
+
+
+        if (qr) {
+
+          registrar(
+            qr
+          );
+
+        }
+
+      },
+
+
+      /********************************************************
+       ERROR TEMPORAL DE LECTURA
+      ********************************************************/
+
+      function() {
+
+        /*
+          Es normal que el lector no encuentre
+          QR en cada fotograma.
+
+          Por eso este error no se muestra
+          al usuario.
+        */
+
+      }
+
+    );
+
+
+    camaraActiva =
+      true;
 
 
     mostrar(
@@ -889,12 +1196,16 @@ async function iniciarCamara() {
       'ok'
     );
 
-
-    escanear();
-
   }
-
   catch (error) {
+
+
+    camaraActiva =
+      false;
+
+
+    lectorQR =
+      null;
 
 
     mostrar(
@@ -904,9 +1215,28 @@ async function iniciarCamara() {
 
 
     tecnico.textContent =
-      error.name +
-      ': ' +
-      error.message;
+      (
+        error &&
+        error.name
+          ? error.name +
+            ': '
+          : ''
+      ) +
+      (
+        error &&
+        error.message
+          ? error.message
+          : String(
+              error
+            )
+      );
+
+  }
+  finally {
+
+
+    botonCamara.disabled =
+      false;
 
   }
 
@@ -914,15 +1244,15 @@ async function iniciarCamara() {
 
 
 /************************************************************
- ESCANEO CONTINUO
+ DETENER CÁMARA
 ************************************************************/
 
-async function escanear() {
+async function detenerCamara() {
 
-  if (
-    !stream ||
-    !detector
-  ) {
+  if (!lectorQR) {
+
+    camaraActiva =
+      false;
 
     return;
 
@@ -932,111 +1262,45 @@ async function escanear() {
   try {
 
 
-    const resultados =
-      await detector.detect(
-        video
-      );
-
-
     if (
-      resultados &&
-      resultados.length > 0
+      camaraActiva
     ) {
 
-
-      const qr =
-        String(
-          resultados[0]
-            .rawValue ||
-          ''
-        ).trim();
-
-
-      if (qr) {
-
-        registrar(
-          qr
-        );
-
-      }
+      await lectorQR.stop();
 
     }
 
+
+    lectorQR.clear();
+
   }
+  catch (error) {
 
-  catch (error) {}
-
-
-  raf =
-    requestAnimationFrame(
-      escanear
-    );
-
-}
-
-
-/************************************************************
- DETENER CÁMARA
-************************************************************/
-
-function detenerCamara() {
-
-  if (raf) {
-
-    cancelAnimationFrame(
-      raf
+    console.log(
+      error
     );
 
   }
 
 
-  raf =
-    0;
-
-
-  detector =
+  lectorQR =
     null;
 
 
-  if (stream) {
-
-
-    stream
-      .getTracks()
-      .forEach(
-
-        function(track) {
-
-          track.stop();
-
-        }
-
-      );
-
-  }
-
-
-  stream =
-    null;
-
-
-  video.srcObject =
-    null;
+  camaraActiva =
+    false;
 
 }
 
 
 /************************************************************
- EVENTOS
+ BOTONES
 ************************************************************/
 
 botonCamara
   .addEventListener(
-
     'click',
-
     iniciarCamara
-
   );
 
 
@@ -1045,10 +1309,10 @@ botonDetener
 
     'click',
 
-    function() {
+    async function() {
 
 
-      detenerCamara();
+      await detenerCamara();
 
 
       mostrar(
@@ -1067,7 +1331,6 @@ botonRegistrar
     'click',
 
     function() {
-
 
       registrar(
         manual.value
@@ -1091,7 +1354,6 @@ manual
         'Enter'
       ) {
 
-
         registrar(
           manual.value
         );
@@ -1101,6 +1363,23 @@ manual
     }
 
   );
+
+
+/************************************************************
+ CERRAR CÁMARA AL ABANDONAR PÁGINA
+************************************************************/
+
+window.addEventListener(
+
+  'pagehide',
+
+  function() {
+
+    detenerCamara();
+
+  }
+
+);
 
 
 /************************************************************
